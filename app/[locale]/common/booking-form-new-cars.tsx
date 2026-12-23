@@ -1,4 +1,6 @@
+
 "use client";
+
 import React, { useState } from "react";
 import { Modal, Button, Form, Alert } from "react-bootstrap";
 import Image from "next/image";
@@ -6,12 +8,10 @@ import logo from "../../[locale]/public/Asset 1.svg";
 
 export function CarBookingForm() {
   const [show, setShow] = useState(false);
-  const [step, setStep] = useState(1);
   const [status, setStatus] = useState("");
-
+  const [loading, setLoading] = useState(false);
   const [variant, setVariant] = useState("");
 
-  // ✅ SAFE FORM STATE (NO ERRORS)
   const [form, setForm] = useState({
     yourName: "",
     phone: "",
@@ -30,11 +30,8 @@ export function CarBookingForm() {
 
   const handleClose = () => {
     setShow(false);
-    setStep(1);
+    setStatus("");
   };
-
-  const next = () => setStep((s) => Math.min(s + 1, 3));
-  const back = () => setStep((s) => Math.max(s - 1, 1));
 
   const getColorsForModel = () => {
     if (form.carModel === "suzuki-Fronx" && variant === "monotone") {
@@ -56,8 +53,15 @@ export function CarBookingForm() {
       ];
     }
 
-    if (form.carModel === "suzuki-Alto" || form.carModel === "suzuki-Cultus") {
+    if (
+      form.carModel === "suzuki-Alto" ||
+      form.carModel === "suzuki-Cultus"
+    ) {
       return ["White", "Black", "Silver", "Mineral Grey"];
+    }
+
+    if (form.carModel === "suzuki-Carry") {
+      return ["White", "Silver"];
     }
 
     return ["White", "Black", "Silver"];
@@ -65,6 +69,7 @@ export function CarBookingForm() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setLoading(true);
     setStatus("Submitting...");
 
     const formData = new URLSearchParams({
@@ -79,21 +84,23 @@ export function CarBookingForm() {
     });
 
     try {
-      const response = await fetch(          "https://script.google.com/macros/s/AKfycbwyl_BTdm7BH1cFf8b4FdP910UQPNXdAw-bQKdb_FFWeY3nHp4lmVcs5Fn6Rh9hDNuETg/exec", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: formData.toString(),
-      });
+      const response = await fetch(
+        "https://script.google.com/macros/s/AKfycbwyl_BTdm7BH1cFf8b4FdP910UQPNXdAw-bQKdb_FFWeY3nHp4lmVcs5Fn6Rh9hDNuETg/exec",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: formData.toString(),
+        }
+      );
 
       const result = await response.json();
 
       if (result.result === "success") {
-        setStatus("✅ Booking submitted successfully!");
+        setStatus("Booking submitted successfully!");
 
         setTimeout(() => {
-          handleClose();
           setForm({
             yourName: "",
             phone: "",
@@ -105,26 +112,27 @@ export function CarBookingForm() {
           });
           setVariant("");
           setStatus("");
-        }, 1000);
+          setShow(false);
+        }, 1200);
       } else {
-        setStatus("❌ Failed to submit");
+        setStatus("Failed to submit booking. Please try again.");
       }
     } catch {
-      setStatus("❌ Network error");
+      setStatus("Network error. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <>
-      {/* OPEN BUTTON */}
       <Button
-  onClick={() => setShow(true)}
-  className="booking-btn"
->
-   Booking Form 
-</Button>
+        onClick={() => setShow(true)}
+        className="booking-btn"
+      >
+        Booking Form
+      </Button>
 
-      {/* MODAL */}
       <Modal
         show={show}
         onHide={handleClose}
@@ -132,45 +140,31 @@ export function CarBookingForm() {
         backdrop="static"
         dialogClassName="finance-modal"
       >
-        <Modal.Body className="p-3 position-relative">
+        <Modal.Body className="p-4 position-relative">
 
-          {/* CLOSE BUTTON */}
           <button
+            type="button"
             onClick={handleClose}
-            style={{
-              position: "absolute",
-              right: 12,
-              top: 10,
-              border: "none",
-              background: "transparent",
-              fontSize: 22,
-            }}
+            className="booking-close"
+            aria-label="Close"
           >
-            ✖
+            ✕
           </button>
 
-          {/* HEADER */}
-          <div className="d-flex align-items-center gap-2 mb-2">
-            <Image src={logo} alt="logo" width={40} height={40} />
+          <div className="d-flex align-items-center gap-2 mb-4">
+            <Image src={logo} alt="Suzuki Logo" width={45} height={45} />
             <div>
-              <h6 className="mb-0 fw-bold">Booking Form</h6>
-              <small className="text-muted">Step {step} of 3</small>
+              <h5 className="mb-0 fw-bold">Vehicle Booking Form</h5>
+              <small className="text-muted">
+                Fill in your booking details
+              </small>
             </div>
           </div>
 
-          {/* PROGRESS */}
-          <div className="progress mb-3" style={{ height: 5 }}>
-            <div
-              className="progress-bar bg-danger"
-              style={{ width: `${(step / 3) * 100}%` }}
-            />
-          </div>
-
           <Form onSubmit={handleSubmit}>
+            <div className="row g-3">
 
-            {/* STEP 1 */}
-            {step === 1 && (
-              <div className="d-grid gap-2">
+              <div className="col-12">
                 <Form.Control
                   name="yourName"
                   placeholder="Full Name"
@@ -178,58 +172,73 @@ export function CarBookingForm() {
                   onChange={handleChange}
                   required
                 />
+              </div>
 
+              <div className="col-md-6">
                 <Form.Control
                   name="phone"
+                  type="tel"
                   placeholder="Phone Number"
                   value={form.phone}
                   onChange={handleChange}
                   required
                 />
+              </div>
 
+              <div className="col-md-6">
                 <Form.Control
                   name="email"
-                  placeholder="Email"
+                  type="email"
+                  placeholder="Email Address"
                   value={form.email}
                   onChange={handleChange}
                   required
                 />
-
-                <Button onClick={next}>Next</Button>
               </div>
-            )}
 
-            {/* STEP 2 */}
-            {step === 2 && (
-              <div className="d-grid gap-2">
+              <div className="col-12">
                 <Form.Select
                   name="carModel"
                   value={form.carModel}
                   onChange={(e) => {
                     handleChange(e);
                     setVariant("");
+                    setForm((prev) => ({
+                      ...prev,
+                      carModel: e.target.value,
+                      carColor: "",
+                    }));
                   }}
                   required
                 >
-                  <option value="">Select Car Model</option>
+                  <option value="">Select Vehicle Model</option>
                   <option value="suzuki-Fronx">Fronx</option>
                   <option value="suzuki-Swift">Swift</option>
                   <option value="suzuki-Cultus">Cultus</option>
                   <option value="suzuki-Alto">Alto</option>
                   <option value="suzuki-Every">Every</option>
+                  <option value="suzuki-Carry">Carry</option>
                 </Form.Select>
+              </div>
 
-                {form.carModel === "suzuki-Fronx" && (
+              {form.carModel === "suzuki-Fronx" && (
+                <div className="col-12">
                   <Form.Select
-                    onChange={(e) => setVariant(e.target.value)}
+                    value={variant}
+                    onChange={(e) => {
+                      setVariant(e.target.value);
+                      setForm((prev) => ({ ...prev, carColor: "" }));
+                    }}
                     required
                   >
                     <option value="">Select Variant</option>
                     <option value="monotone">Monotone</option>
                     <option value="two-tone">Two Tone</option>
                   </Form.Select>
-                )}
+                </div>
+              )}
 
+              <div className="col-md-6">
                 <Form.Select
                   name="carColor"
                   value={form.carColor}
@@ -237,23 +246,15 @@ export function CarBookingForm() {
                   required
                 >
                   <option value="">Select Color</option>
-                  {getColorsForModel().map((c) => (
-                    <option key={c}>{c}</option>
+                  {getColorsForModel().map((color) => (
+                    <option key={color} value={color}>
+                      {color}
+                    </option>
                   ))}
                 </Form.Select>
-
-                <div className="d-flex gap-2">
-                  <Button variant="secondary" onClick={back}>
-                    Back
-                  </Button>
-                  <Button onClick={next}>Next</Button>
-                </div>
               </div>
-            )}
 
-            {/* STEP 3 */}
-            {step === 3 && (
-              <div className="d-grid gap-2">
+              <div className="col-md-6">
                 <Form.Control
                   type="date"
                   name="bookingDate"
@@ -261,86 +262,109 @@ export function CarBookingForm() {
                   onChange={handleChange}
                   required
                 />
+              </div>
 
+              <div className="col-12">
                 <Form.Control
                   as="textarea"
                   name="message"
                   value={form.message}
                   onChange={handleChange}
-                  rows={2}
+                  rows={3}
                   placeholder="Message (optional)"
                 />
-
-                <Form.Check label="I agree to terms" required />
-
-                {status && <Alert>{status}</Alert>}
-
-                <div className="d-flex gap-2">
-                  <Button variant="secondary" onClick={back}>
-                    Back
-                  </Button>
-                  <Button type="submit">Submit</Button>
-                </div>
               </div>
-            )}
 
+              <div className="col-12">
+                <Form.Check
+                  label="I agree to the terms and conditions"
+                  required
+                />
+              </div>
+
+              {status && (
+                <div className="col-12">
+                  <Alert
+                    variant={
+                      status.includes("successfully")
+                        ? "success"
+                        : status === "Submitting..."
+                        ? "info"
+                        : "danger"
+                    }
+                    className="mb-0"
+                  >
+                    {status}
+                  </Alert>
+                </div>
+              )}
+
+              <div className="col-12">
+                <Button
+                  type="submit"
+                  className="w-100 booking-submit"
+                  disabled={loading}
+                >
+                  {loading ? "Submitting..." : "Submit Booking"}
+                </Button>
+              </div>
+
+            </div>
           </Form>
         </Modal.Body>
       </Modal>
 
-      {/* SMALL FIX */}
-      <style jsx>{`
-        .finance-modal .modal-dialog {
-          max-width: 420px;
+      <style jsx global>{`
+        .finance-modal {
+          max-width: 480px;
+          width: calc(100% - 24px);
+          margin: auto;
         }
-          .modern-book-btn {
-  background: linear-gradient(135deg, #ff2d2d, #ff6b6b);
-  border: none;
-  padding: 12px 22px;
-  border-radius: 50px;
-  font-weight: 600;
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 8px 20px rgba(255, 45, 45, 0.3);
-  transition: all 0.25s ease;
-  position: relative;
-  overflow: hidden;
-}
 
-/* hover effect */
-.modern-book-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 25px rgba(255, 45, 45, 0.45);
-}
+        .finance-modal .modal-content {
+          border: none;
+          border-radius: 14px;
+          overflow: visible;
+        }
 
-/* click effect */
-.modern-book-btn:active {
-  transform: scale(0.96);
-}
+        .booking-close {
+          position: absolute;
+          top: 12px;
+          right: 12px;
+          z-index: 100000;
+          width: 32px;
+          height: 32px;
+          border: none;
+          border-radius: 50%;
+          background: #f1f1f1;
+          color: #333;
+          font-size: 17px;
+          cursor: pointer;
+        }
 
-/* shine animation */
-.modern-book-btn::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -80%;
-  width: 60%;
-  height: 100%;
-  background: rgba(255, 255, 255, 0.3);
-  transform: skewX(-25deg);
-}
+        .booking-submit {
+          background: #d71920;
+          border: none;
+          padding: 11px;
+          font-weight: 600;
+          border-radius: 7px;
+        }
 
-.modern-book-btn:hover::after {
-  animation: shine 0.7s ease;
-}
+        .booking-submit:hover {
+          background: #b51219;
+        }
 
-@keyframes shine {
-  100% {
-    left: 130%;
-  }
-}
+        .finance-modal .form-control,
+        .finance-modal .form-select {
+          min-height: 44px;
+          font-size: 14px;
+        }
+
+        @media (max-width: 480px) {
+          .finance-modal .modal-body {
+            padding: 20px !important;
+          }
+        }
       `}</style>
     </>
   );

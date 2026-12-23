@@ -10,7 +10,7 @@ import cultus1 from "../public/Cultus/Cultus-White.jpg";
 import swift1 from "../public/Swift/03-(1).png";
 import Fronk from "../public/cars/fronx/Fronx.jpeg";
 import everycar from "../public/cars/024A5593.png";
-
+import carry from "../public/cars/carry.png";
 import aos from "aos";
 import "aos/dist/aos.css";
 
@@ -59,6 +59,15 @@ const cars = [
     filer: "14,826/-",
     nonFiler: "44,478/-",
     link: "/sales/cars/every",
+  },
+  {
+    id: "carry",
+    title: "Carry",
+    image: carry,
+    price: "Rs 2,299,200/-",
+    filer: "11,495/-",
+    nonFiler: "34,485/-",
+    link: "/sales/cars/carry",
   },
 ];
 

@@ -22,3 +22,29 @@
     background: rgba($black, 0.05);
   }
 }
+
+.modal {
+  z-index: 99999 !important;
+}
+
+.modal-backdrop {
+  z-index: 99998 !important;
+}
+
+/* Modal content */
+.simple-booking-modal .modal-content {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Close button hamesha visible */
+.simple-booking-modal .btn-close {
+  position: absolute !important;
+  top: 15px !important;
+  right: 15px !important;
+  z-index: 100000 !important;
+  opacity: 1 !important;
+  background-color: #f1f1f1;
+  border-radius: 50%;
+  padding: 10px;
+}

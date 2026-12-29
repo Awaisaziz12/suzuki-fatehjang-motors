@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/navigation";
 import { blogPosts } from "@/data/blog-posts";
 import styles from "./blog.module.css";
 
@@ -27,7 +27,7 @@ export default function BlogPage() {
         <div className={styles.grid}>
           {blogPosts.map((post, index) => (
             <article className={styles.card} key={post.slug}>
-              <div className={styles.cardTop}><span>{post.category}</span><span>0{index + 1}</span></div>
+              <div className={styles.cardTop}><span>{post.category}</span><span>{String(index + 1).padStart(2, "0")}</span></div>
               <h2><Link href={`/blog/${post.slug}`}>{post.title}</Link></h2>
               <p>{post.description}</p>
               <div className={styles.cardBottom}><small>{post.readTime}</small><Link href={`/blog/${post.slug}`} aria-label={`Read ${post.title}`}>Read article <span aria-hidden="true">→</span></Link></div>

@@ -1,45 +1,37 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 import { locales } from "@/i18n";
+import { blogPosts } from "@/data/blog-posts";
+
+const staticPaths = [
+  "/",
+  "/finance",
+  "/blog",
+  "/aftersale",
+  "/aftersale/spareparts",
+  "/aftersale/extend_warrenty",
+  "/aftersale/bodyshop",
+  "/sales/finance",
+  "/sales/cuc",
+  "/sales/insurance",
+  "/sales/extend_warranty",
+  "/sales/register_transfer",
+  "/sales/cars/altovx",
+  "/sales/cars/every",
+  "/sales/cars/cultusvxr",
+  "/sales/cars/wagonrvxr",
+  "/sales/cars/swiftglvvt",
+  "/sales/cars/fronx",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  let base: MetadataRoute.Sitemap = [];
+  const paths = [...staticPaths, ...blogPosts.map((post) => `/blog/${post.slug}`)];
 
-  let paths = [
-    "/",
-    "/finance",
-    "/blog/blog-post",
-    "/aftersale",
-    "/aftersale/spareparts",
-    "/aftersale/extend_warrenty",
-    "/aftersale/bodyshop",
-    "/sales/finance",
-    "/sales/cuc",
-    "/sales/insurance",
-    "/sales/extend_warranty",
-    "/sales/register_transfer",
-    "/sales/cars/altovx",
-    "/sales/cars/every",
-    "/sales/cars/cultusvxr",
-    "/sales/cars/wagonrvxr",
-    "/sales/cars/swiftglvvt",
-    "/sales/cars/fronx",
-  ];
-
-  for (const path of paths) {
-    for (const locale of locales) {
-      base.push({
-        url: domainPath(locale + path),
-        lastModified: new Date(),
-        changeFrequency: "daily",
-        priority: 0.5,
-      });
-    }
-  }
-
-  return base;
-}
-
-function domainPath(path: string): string {
-  return "https://www.suzukifatehjang.com/" + path;
-  //return process.env.DOMAIN + path;
+  return paths.flatMap((path) =>
+    locales.map((locale) => ({
+      url: `https://www.suzukifatehjang.com/${locale}${path}`,
+      lastModified: new Date(),
+      changeFrequency: path.startsWith("/blog") ? "monthly" as const : "weekly" as const,
+      priority: path === "/" ? 1 : path.startsWith("/blog") ? 0.7 : 0.6,
+    }))
+  );
 }

@@ -1,12 +1,8 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
-    // TODO: Replace with domain constant
-    sitemap: "https://www.suzukifatehjang.com",
+    rules: { userAgent: "*", allow: "/" },
+    sitemap: "https://www.suzukifatehjang.com/sitemap.xml",
   };
 }
